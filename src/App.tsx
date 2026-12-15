@@ -1,17 +1,22 @@
 import { useMemo, useState } from 'react'
+import {
+  AlertCircle,
+  Briefcase,
+  ExternalLink,
+  Globe,
+  Link2,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { FiltersBar } from './components/FiltersBar'
-import { PresetsBar } from './components/PresetsBar'
 import { ProviderCard } from './components/ProviderCard'
 import { TermChipsInput } from './components/TermChipsInput'
 import { PT_BR } from './data/ptBR'
 import { mergeActiveTerms } from './lib/normalize'
 import {
-  deletePreset,
-  loadPresets,
   loadSelectedProviders,
-  savePreset,
   saveSelectedProviders,
-  type SearchPreset,
 } from './lib/storage'
 import {
   generateProviderLinks,
@@ -22,13 +27,10 @@ import type { ProviderId, SearchQuery } from './providers/types'
 const INITIAL_QUERY: SearchQuery = {
   terms: [],
   draftTerm: '',
-  excludeTerms: [],
-  draftExclude: '',
   combineMode: 'or',
   workMode: 'all',
   location: '',
-  freshness: 'any',
-  includeHiringPosts: true,
+  freshness: '24h',
 }
 
 export default function App() {
@@ -36,7 +38,6 @@ export default function App() {
   const [selectedProviders, setSelectedProviders] = useState<ProviderId[]>(() =>
     loadSelectedProviders(),
   )
-  const [presets, setPresets] = useState<SearchPreset[]>(() => loadPresets())
   const [popupNotice, setPopupNotice] = useState<string | null>(null)
 
   const hasKeywords = useMemo(
@@ -47,6 +48,11 @@ export default function App() {
   const results = useMemo(
     () => generateProviderLinks(query, selectedProviders),
     [query, selectedProviders],
+  )
+
+  const totalLinks = useMemo(
+    () => results.reduce((sum, card) => sum + card.links.length, 0),
+    [results],
   )
 
   function updateQuery(patch: Partial<SearchQuery>) {
@@ -68,24 +74,6 @@ export default function App() {
   function handleClearAll() {
     setQuery(INITIAL_QUERY)
     setPopupNotice(null)
-  }
-
-  function handleSavePreset(name: string) {
-    const next = savePreset(name, query)
-    setPresets(next)
-  }
-
-  function handleLoadPreset(preset: SearchPreset) {
-    setQuery({
-      ...preset.query,
-      draftTerm: '',
-      draftExclude: '',
-    })
-    setPopupNotice(null)
-  }
-
-  function handleDeletePreset(id: string) {
-    setPresets(deletePreset(id))
   }
 
   function handleOpenSelected() {
@@ -116,106 +104,180 @@ export default function App() {
   return (
     <main className="page-shell">
       <header className="app-header">
-        <h1 className="app-title">{PT_BR.appName}</h1>
+        <h1 className="app-title">
+          <Briefcase
+            size={24}
+            strokeWidth={2}
+            absoluteStrokeWidth
+            className="title-icon"
+            aria-hidden="true"
+          />
+          <span>{PT_BR.appName}</span>
+        </h1>
         <p className="app-subtitle">{PT_BR.appSubtitle}</p>
       </header>
 
-      <section className="surface-card search-stack">
-        <TermChipsInput
-          id="keywords-input"
-          label={PT_BR.keywordsLabel}
-          placeholder={PT_BR.keywordsPlaceholder}
-          terms={query.terms}
-          draft={query.draftTerm ?? ''}
-          onTermsChange={(terms) => updateQuery({ terms })}
-          onDraftChange={(draftTerm) => updateQuery({ draftTerm })}
-          helperText={PT_BR.keywordsHelper}
-        />
-
-        <TermChipsInput
-          id="exclude-input"
-          label={PT_BR.excludeLabel}
-          placeholder={PT_BR.excludePlaceholder}
-          terms={query.excludeTerms}
-          draft={query.draftExclude ?? ''}
-          onTermsChange={(excludeTerms) => updateQuery({ excludeTerms })}
-          onDraftChange={(draftExclude) => updateQuery({ draftExclude })}
-          helperText={PT_BR.excludeHelper}
-        />
-
-        <FiltersBar
-          combineMode={query.combineMode}
-          workMode={query.workMode}
-          location={query.location}
-          freshness={query.freshness}
-          includeHiringPosts={query.includeHiringPosts}
-          onChange={updateQuery}
-        />
-
-        <div className="section-header">
-          <button type="button" onClick={handleClearAll}>
-            {PT_BR.clearAllButton}
-          </button>
-          <button
-            type="button"
-            className="primary"
-            disabled={results.length === 0}
-            onClick={handleOpenSelected}
-          >
-            {PT_BR.openSelectedButton}
-          </button>
-        </div>
-
-        {popupNotice && (
-          <div className="notice-box" role="status">
-            {popupNotice}
-          </div>
-        )}
-      </section>
-
-      <PresetsBar
-        presets={presets}
-        canSave={hasKeywords}
-        onSave={handleSavePreset}
-        onLoad={handleLoadPreset}
-        onDelete={handleDeletePreset}
-      />
-
-      <section className="surface-card search-stack" aria-label={PT_BR.providersTitle}>
-        <h2 className="section-title">{PT_BR.providersTitle}</h2>
-        <div className="provider-toggles">
-          {PROVIDERS_META.map((provider) => {
-            const isActive = selectedProviders.includes(provider.id)
-            return (
-              <label key={provider.id} className="provider-toggle">
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={() => toggleProvider(provider.id)}
+      <div className="two-column-layout">
+        <section className="column-stack" aria-label={PT_BR.setupTitle}>
+          <section className="surface-card search-stack">
+            <div className="section-header">
+              <h2 className="section-title">
+                <SlidersHorizontal
+                  size={16}
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  className="section-icon"
+                  aria-hidden="true"
                 />
-                <span>{provider.name}</span>
-              </label>
-            )
-          })}
-        </div>
-      </section>
+                <span>{PT_BR.setupTitle}</span>
+              </h2>
+              <button type="button" className="has-icon" onClick={handleClearAll}>
+                <RotateCcw
+                  size={15}
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+                <span>{PT_BR.clearAllButton}</span>
+              </button>
+            </div>
 
-      {!hasKeywords ? (
-        <section className="surface-card empty-state">
-          <p className="empty-state-title">{PT_BR.emptyStateTitle}</p>
-          <p className="empty-state-hint">{PT_BR.emptyStateHint}</p>
+            <TermChipsInput
+              id="keywords-input"
+              label={PT_BR.keywordsLabel}
+              icon={
+                <Search
+                  size={15}
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  className="field-icon"
+                  aria-hidden="true"
+                />
+              }
+              placeholder={PT_BR.keywordsPlaceholder}
+              terms={query.terms}
+              draft={query.draftTerm ?? ''}
+              onTermsChange={(terms) => updateQuery({ terms })}
+              onDraftChange={(draftTerm) => updateQuery({ draftTerm })}
+              helperText={PT_BR.keywordsHelper}
+            />
+
+            <FiltersBar
+              combineMode={query.combineMode}
+              workMode={query.workMode}
+              location={query.location}
+              freshness={query.freshness}
+              onChange={updateQuery}
+            />
+          </section>
+
+          <section
+            className="surface-card search-stack"
+            aria-label={PT_BR.providersTitle}
+          >
+            <h2 className="section-title">
+              <Globe
+                size={16}
+                strokeWidth={2}
+                absoluteStrokeWidth
+                className="section-icon"
+                aria-hidden="true"
+              />
+              <span>{PT_BR.providersTitle}</span>
+            </h2>
+            <ul className="provider-list">
+              {PROVIDERS_META.map((provider) => {
+                const isActive = selectedProviders.includes(provider.id)
+                return (
+                  <li key={provider.id} className="provider-list-row">
+                    <label className="provider-list-item">
+                      <input
+                        type="checkbox"
+                        checked={isActive}
+                        onChange={() => toggleProvider(provider.id)}
+                      />
+                      <span>{provider.name}</span>
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
         </section>
-      ) : results.length === 0 ? (
-        <section className="surface-card empty-state">
-          <p className="empty-state-hint">{PT_BR.noProvidersSelected}</p>
+
+        <section className="column-stack" aria-label={PT_BR.resultsTitle}>
+          <div className="surface-card results-toolbar">
+            <div className="results-summary">
+              <h2 className="section-title">
+                <Link2
+                  size={16}
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  className="section-icon"
+                  aria-hidden="true"
+                />
+                <span>{PT_BR.resultsTitle}</span>
+              </h2>
+              {results.length > 0 && (
+                <span className="results-meta">
+                  {PT_BR.resultsCount(results.length, totalLinks)}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="primary has-icon"
+              disabled={results.length === 0}
+              onClick={handleOpenSelected}
+            >
+              <ExternalLink
+                size={15}
+                strokeWidth={2}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{PT_BR.openSelectedButton}</span>
+            </button>
+          </div>
+
+          {popupNotice && (
+            <div className="notice-box" role="status">
+              <AlertCircle
+                size={16}
+                strokeWidth={2}
+                absoluteStrokeWidth
+                className="section-icon"
+                aria-hidden="true"
+              />
+              <span>{popupNotice}</span>
+            </div>
+          )}
+
+          {!hasKeywords ? (
+            <section className="surface-card empty-state">
+              <Search
+                size={24}
+                strokeWidth={1.75}
+                absoluteStrokeWidth
+                className="empty-state-icon"
+                aria-hidden="true"
+              />
+              <p className="empty-state-title">{PT_BR.emptyStateTitle}</p>
+              <p className="empty-state-hint">{PT_BR.emptyStateHint}</p>
+            </section>
+          ) : results.length === 0 ? (
+            <section className="surface-card empty-state">
+              <p className="empty-state-hint">{PT_BR.noProvidersSelected}</p>
+            </section>
+          ) : (
+            <div className="results-list">
+              {results.map((card) => (
+                <ProviderCard key={card.id} card={card} />
+              ))}
+            </div>
+          )}
         </section>
-      ) : (
-        <section className="results-list" aria-label="Links gerados">
-          {results.map((card) => (
-            <ProviderCard key={card.id} card={card} />
-          ))}
-        </section>
-      )}
+      </div>
     </main>
   )
 }
