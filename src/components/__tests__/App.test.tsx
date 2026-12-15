@@ -31,42 +31,40 @@ describe('App integration', () => {
     const keywordInput = screen.getByLabelText(PT_BR.keywordsLabel)
     await user.type(keywordInput, 'React, TypeScript{enter}')
 
-    const vagasCard = screen.getByTestId('provider-card-vagas')
+    const cathoCard = screen.getByTestId('provider-card-catho')
     expect(
-      within(vagasCard).getAllByRole('link', { name: PT_BR.openLinkButton }),
+      within(cathoCard).getAllByRole('link', { name: PT_BR.openLinkButton }),
     ).toHaveLength(2)
 
     await user.click(screen.getByRole('button', { name: 'Todos (E)' }))
     expect(
-      within(vagasCard).getAllByRole('link', { name: PT_BR.openLinkButton }),
+      within(cathoCard).getAllByRole('link', { name: PT_BR.openLinkButton }),
     ).toHaveLength(1)
     expect(
-      within(vagasCard).getByRole('link', { name: PT_BR.openLinkButton }),
-    ).toHaveAttribute('href', 'https://www.vagas.com.br/vagas-de-react-typescript')
+      within(cathoCard).getByRole('link', { name: PT_BR.openLinkButton }),
+    ).toHaveAttribute('href', 'https://www.catho.com.br/vagas/react-typescript/')
+    expect(
+      within(cathoCard).getByRole('link', {
+        name: 'https://www.catho.com.br/vagas/react-typescript/',
+      }),
+    ).toHaveAttribute('href', 'https://www.catho.com.br/vagas/react-typescript/')
   })
 
-  it('saves, reloads, and deletes a search preset', async () => {
+  it('clears keywords and filters when clicking Limpar filtros', async () => {
     const user = userEvent.setup()
     render(<App />)
 
+    expect(screen.getByLabelText(PT_BR.freshnessLabel)).toHaveValue('24h')
+
     await user.type(screen.getByLabelText(PT_BR.keywordsLabel), 'Python{enter}')
     await user.selectOptions(screen.getByLabelText(PT_BR.workModeLabel), 'remote')
-
-    const presetInput = screen.getByPlaceholderText(PT_BR.presetNamePlaceholder)
-    await user.type(presetInput, 'Busca Python')
-    await user.click(screen.getByRole('button', { name: PT_BR.savePresetButton }))
+    await user.selectOptions(screen.getByLabelText(PT_BR.freshnessLabel), '7d')
+    expect(screen.getByRole('heading', { name: 'LinkedIn Vagas' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: PT_BR.clearAllButton }))
     expect(screen.getByText(PT_BR.emptyStateTitle)).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Busca Python' }))
-    expect(screen.getByRole('heading', { name: 'LinkedIn Vagas' })).toBeInTheDocument()
-    expect(screen.getByLabelText(PT_BR.workModeLabel)).toHaveValue('remote')
-
-    await user.click(
-      screen.getByRole('button', { name: `${PT_BR.deletePresetPrefix} Busca Python` }),
-    )
-    expect(screen.queryByRole('button', { name: 'Busca Python' })).toBeNull()
+    expect(screen.getByLabelText(PT_BR.workModeLabel)).toHaveValue('all')
+    expect(screen.getByLabelText(PT_BR.freshnessLabel)).toHaveValue('24h')
   })
 
   it('toggles providers and persists selection', async () => {
@@ -147,5 +145,35 @@ describe('App integration', () => {
     expect(
       within(gupyCard).getByRole('button', { name: PT_BR.copyLinkButton }),
     ).toBeInTheDocument()
+  })
+
+  it('renders separate setup and results columns and updates results count', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const setupRegion = screen.getByRole('region', { name: PT_BR.setupTitle })
+    const resultsRegion = screen.getByRole('region', { name: PT_BR.resultsTitle })
+
+    expect(
+      within(setupRegion).getByLabelText(PT_BR.keywordsLabel),
+    ).toBeInTheDocument()
+    expect(
+      within(resultsRegion).getByRole('button', { name: PT_BR.openSelectedButton }),
+    ).toBeDisabled()
+
+    await user.type(within(setupRegion).getByLabelText(PT_BR.keywordsLabel), 'React')
+
+    expect(
+      within(resultsRegion).getByRole('button', { name: PT_BR.openSelectedButton }),
+    ).toBeEnabled()
+    expect(
+      within(resultsRegion).getByText(PT_BR.resultsCount(8, 8)),
+    ).toBeInTheDocument()
+    expect(
+      within(resultsRegion).getByRole('heading', { name: 'GeekHunter' }),
+    ).toBeInTheDocument()
+
+    const logos = resultsRegion.querySelectorAll('svg.provider-logo')
+    expect(logos).toHaveLength(8)
   })
 })
