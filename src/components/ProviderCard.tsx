@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Check, Copy, ExternalLink } from 'lucide-react'
 import { PT_BR } from '../data/ptBR'
 import type { ProviderCardResult } from '../providers/types'
+import { ProviderLogo } from './ProviderLogo'
 
 interface ProviderCardProps {
   card: ProviderCardResult
@@ -32,6 +34,7 @@ export function ProviderCard({ card }: ProviderCardProps) {
     >
       <div className="provider-card-top">
         <div className="provider-name-row">
+          <ProviderLogo id={card.id} />
           <h3 className="provider-name">{card.name}</h3>
           <span className="badge">{card.category}</span>
         </div>
@@ -49,20 +52,51 @@ export function ProviderCard({ card }: ProviderCardProps) {
         const isCopied = copiedUrl === link.url
         return (
           <div key={link.url} className="link-row">
-            <div className="link-preview">{link.url}</div>
+            <a
+              className="link-preview"
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {link.url}
+            </a>
             <div className="link-actions">
               <span className="link-label">{link.label}</span>
               <div className="action-buttons">
-                <button type="button" onClick={() => handleCopy(link.url)}>
-                  {isCopied ? PT_BR.copiedLinkButton : PT_BR.copyLinkButton}
+                <button
+                  type="button"
+                  className="has-icon"
+                  onClick={() => handleCopy(link.url)}
+                >
+                  <span className="icon-swap" aria-hidden="true">
+                    <Check
+                      size={15}
+                      strokeWidth={2}
+                      absoluteStrokeWidth
+                      className={isCopied ? 'icon-layer shown' : 'icon-layer hidden'}
+                    />
+                    <Copy
+                      size={15}
+                      strokeWidth={2}
+                      absoluteStrokeWidth
+                      className={isCopied ? 'icon-layer hidden' : 'icon-layer shown'}
+                    />
+                  </span>
+                  <span>{isCopied ? PT_BR.copiedLinkButton : PT_BR.copyLinkButton}</span>
                 </button>
                 <a
-                  className="button-link"
+                  className="button-link has-icon"
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {PT_BR.openLinkButton}
+                  <ExternalLink
+                    size={15}
+                    strokeWidth={2}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                  <span>{PT_BR.openLinkButton}</span>
                 </a>
               </div>
             </div>
