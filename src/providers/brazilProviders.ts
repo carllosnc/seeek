@@ -101,9 +101,15 @@ function buildTermLinks(
   joiner = ' ',
 ): ProviderLink[] {
   if (mode === 'or' && terms.length > 1) {
-    return terms
-      .map((term) => ({ label: term, url: makeUrl(term) }))
-      .filter((link) => link.url.length > 0)
+    const seenUrls = new Set<string>()
+    const links: ProviderLink[] = []
+    for (const term of terms) {
+      const url = makeUrl(term)
+      if (!url || seenUrls.has(url)) continue
+      seenUrls.add(url)
+      links.push({ label: term, url })
+    }
+    return links
   }
 
   const combined = terms.join(joiner)

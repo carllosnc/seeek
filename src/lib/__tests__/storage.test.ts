@@ -41,6 +41,54 @@ describe('storage helpers', () => {
     expect(loadSelectedProviders()).toEqual(['linkedin_jobs'])
   })
 
+  it('falls back to default providers when non-empty array contains only invalid ids and deduplicates valid ones', () => {
+    window.localStorage.setItem(
+      'jobseek.selectedProviders.v1',
+      JSON.stringify(['invalid_provider', 123]),
+    )
+    expect(loadSelectedProviders()).toEqual(PROVIDERS_META.map((p) => p.id))
+
+    window.localStorage.setItem(
+      'jobseek.selectedProviders.v1',
+      JSON.stringify(['gupy', 'gupy', 'linkedin_jobs']),
+    )
+    expect(loadSelectedProviders()).toEqual(['gupy', 'linkedin_jobs'])
+
+    window.localStorage.setItem('jobseek.selectedProviders.v1', JSON.stringify([]))
+    expect(loadSelectedProviders()).toEqual([])
+  })
+
+  it('rejects wrong-shape presets such as non-string terms or blank names', () => {
+    window.localStorage.setItem(
+      'jobseek.presets.v1',
+      JSON.stringify([
+        {
+          id: 'bad-terms',
+          name: 'Corrupted',
+          createdAt: 1000,
+          query: { ...sampleQuery, terms: [123, null] },
+        },
+        {
+          id: 'bad-name',
+          name: '   ',
+          createdAt: 1000,
+          query: sampleQuery,
+        },
+        {
+          id: 'good-preset',
+          name: 'Valid Preset',
+          createdAt: 2000,
+          query: { ...sampleQuery, terms: ['React', 'react'] },
+        },
+      ]),
+    )
+
+    const loaded = loadPresets()
+    expect(loaded).toHaveLength(1)
+    expect(loaded[0].id).toBe('good-preset')
+    expect(loaded[0].query.terms).toEqual(['React'])
+  })
+
   it('recovers safely from corrupted JSON in localStorage', () => {
     window.localStorage.setItem('jobseek.selectedProviders.v1', '{broken json')
     window.localStorage.setItem('jobseek.presets.v1', 'not valid json')

@@ -107,4 +107,45 @@ describe('App integration', () => {
     expect(openSpy).toHaveBeenCalled()
     expect(screen.getByRole('status')).toHaveTextContent(/bloqueou/i)
   })
+
+  it('opens selected tabs cleanly without opener and shows no blocked notice when window.open succeeds', async () => {
+    const user = userEvent.setup()
+    const fakeWin = { closed: false, opener: window as unknown }
+    const openSpy = vi
+      .spyOn(window, 'open')
+      .mockReturnValue(fakeWin as unknown as Window)
+
+    render(<App />)
+    await user.type(screen.getByLabelText(PT_BR.keywordsLabel), 'React{enter}')
+
+    await user.click(screen.getByRole('button', { name: PT_BR.openSelectedButton }))
+
+    expect(openSpy).toHaveBeenCalledWith(
+      'https://portal.gupy.io/job-search/term=React',
+      '_blank',
+    )
+    expect(fakeWin.opener).toBeNull()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('does not show Copiado! when navigator.clipboard is unavailable', async () => {
+    const user = userEvent.setup()
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    })
+
+    render(<App />)
+    await user.type(screen.getByLabelText(PT_BR.keywordsLabel), 'React{enter}')
+
+    const gupyCard = screen.getByTestId('provider-card-gupy')
+    await user.click(within(gupyCard).getByRole('button', { name: PT_BR.copyLinkButton }))
+
+    expect(
+      within(gupyCard).queryByRole('button', { name: PT_BR.copiedLinkButton }),
+    ).toBeNull()
+    expect(
+      within(gupyCard).getByRole('button', { name: PT_BR.copyLinkButton }),
+    ).toBeInTheDocument()
+  })
 })

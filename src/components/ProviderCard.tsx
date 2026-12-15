@@ -16,8 +16,9 @@ export function ProviderCard({ card }: ProviderCardProps) {
   }, [copiedUrl])
 
   async function handleCopy(url: string) {
+    if (!navigator.clipboard?.writeText) return
     try {
-      await navigator.clipboard?.writeText(url)
+      await navigator.clipboard.writeText(url)
       setCopiedUrl(url)
     } catch {
       // Clipboard API may be unavailable in restricted contexts.

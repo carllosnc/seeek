@@ -1,6 +1,6 @@
 import { PROVIDERS_META } from '../providers/brazilProviders'
 import type { ProviderId, SearchQuery } from '../providers/types'
-import { mergeActiveTerms } from './normalize'
+import { dedupeTerms, mergeActiveTerms } from './normalize'
 
 const SELECTED_PROVIDERS_KEY = 'jobseek.selectedProviders.v1'
 const PRESETS_KEY = 'jobseek.presets.v1'
@@ -45,12 +45,19 @@ function createId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
 function isValidSearchQuery(value: unknown): value is SearchQuery {
   if (!value || typeof value !== 'object') return false
   const candidate = value as Record<string, unknown>
   return (
-    Array.isArray(candidate.terms) &&
-    Array.isArray(candidate.excludeTerms) &&
+    isStringArray(candidate.terms) &&
+    isStringArray(candidate.excludeTerms) &&
+    (candidate.draftTerm === undefined || typeof candidate.draftTerm === 'string') &&
+    (candidate.draftExclude === undefined ||
+      typeof candidate.draftExclude === 'string') &&
     (candidate.combineMode === 'or' || candidate.combineMode === 'and') &&
     (candidate.workMode === 'all' ||
       candidate.workMode === 'remote' ||
@@ -69,16 +76,24 @@ export function loadSelectedProviders(): ProviderId[] {
   const parsed = readJson(SELECTED_PROVIDERS_KEY)
   if (!Array.isArray(parsed)) return defaultProviders()
 
-  const valid = parsed.filter(
-    (item): item is ProviderId =>
-      typeof item === 'string' && VALID_PROVIDER_IDS.has(item as ProviderId),
+  const valid = Array.from(
+    new Set(
+      parsed.filter(
+        (item): item is ProviderId =>
+          typeof item === 'string' && VALID_PROVIDER_IDS.has(item as ProviderId),
+      ),
+    ),
   )
+
+  if (parsed.length > 0 && valid.length === 0) {
+    return defaultProviders()
+  }
 
   return valid
 }
 
 export function saveSelectedProviders(ids: ProviderId[]): void {
-  const valid = ids.filter((id) => VALID_PROVIDER_IDS.has(id))
+  const valid = Array.from(new Set(ids.filter((id) => VALID_PROVIDER_IDS.has(id))))
   writeJson(SELECTED_PROVIDERS_KEY, valid)
 }
 
@@ -86,15 +101,35 @@ export function loadPresets(): SearchPreset[] {
   const parsed = readJson(PRESETS_KEY)
   if (!Array.isArray(parsed)) return []
 
-  return parsed.filter(
-    (item): item is SearchPreset =>
-      Boolean(item) &&
-      typeof item === 'object' &&
-      typeof (item as SearchPreset).id === 'string' &&
-      typeof (item as SearchPreset).name === 'string' &&
-      typeof (item as SearchPreset).createdAt === 'number' &&
-      isValidSearchQuery((item as SearchPreset).query),
-  )
+  const valid: SearchPreset[] = []
+  for (const item of parsed) {
+    if (!item || typeof item !== 'object') continue
+    const candidate = item as SearchPreset
+    if (
+      typeof candidate.id !== 'string' ||
+      !candidate.id.trim() ||
+      typeof candidate.name !== 'string' ||
+      !candidate.name.trim() ||
+      typeof candidate.createdAt !== 'number' ||
+      !Number.isFinite(candidate.createdAt) ||
+      !isValidSearchQuery(candidate.query)
+    ) {
+      continue
+    }
+
+    valid.push({
+      id: candidate.id,
+      name: candidate.name.trim(),
+      createdAt: candidate.createdAt,
+      query: {
+        ...candidate.query,
+        terms: dedupeTerms(candidate.query.terms),
+        excludeTerms: dedupeTerms(candidate.query.excludeTerms),
+      },
+    })
+  }
+
+  return valid
 }
 
 export function savePreset(name: string, query: SearchQuery): SearchPreset[] {

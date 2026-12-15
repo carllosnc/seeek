@@ -195,4 +195,21 @@ describe('brazilProviders', () => {
     )
     expect(results.map((r) => r.id)).toEqual(['linkedin_jobs', 'gupy'])
   })
+
+  it('deduplicates identical URLs when distinct chips normalize to the same slug', () => {
+    const results = generateProviderLinks({
+      ...baseQuery,
+      terms: ['Node.js', 'nodejs', 'Estágio', 'Estagio'],
+      combineMode: 'or',
+    })
+
+    expect(results.find((r) => r.id === 'vagas')?.links).toEqual([
+      { label: 'Node.js', url: 'https://www.vagas.com.br/vagas-de-nodejs' },
+      { label: 'Estágio', url: 'https://www.vagas.com.br/vagas-de-estagio' },
+    ])
+    expect(results.find((r) => r.id === 'catho')?.links).toEqual([
+      { label: 'Node.js', url: 'https://www.catho.com.br/vagas/nodejs/' },
+      { label: 'Estágio', url: 'https://www.catho.com.br/vagas/estagio/' },
+    ])
+  })
 })

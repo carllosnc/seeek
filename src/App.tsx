@@ -89,14 +89,22 @@ export default function App() {
   }
 
   function handleOpenSelected() {
-    const urls = results.flatMap((card) => card.links.map((link) => link.url))
+    const urls = Array.from(
+      new Set(results.flatMap((card) => card.links.map((link) => link.url))),
+    )
     if (urls.length === 0) return
 
     let blockedCount = 0
     for (const url of urls) {
-      const opened = window.open(url, '_blank', 'noopener,noreferrer')
-      if (!opened) {
+      const opened = window.open(url, '_blank')
+      if (!opened || opened.closed) {
         blockedCount += 1
+        continue
+      }
+      try {
+        opened.opener = null
+      } catch {
+        // Ignore cross-origin opener assignment errors.
       }
     }
 
