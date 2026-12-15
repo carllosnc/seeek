@@ -1,10 +1,12 @@
-import type { ClipboardEvent, KeyboardEvent } from 'react'
+import type { ClipboardEvent, KeyboardEvent, ReactNode } from 'react'
+import { Plus, X } from 'lucide-react'
 import { PT_BR } from '../data/ptBR'
 import { dedupeTerms, mergeActiveTerms } from '../lib/normalize'
 
 interface TermChipsInputProps {
   id: string
   label: string
+  icon?: ReactNode
   placeholder: string
   terms: string[]
   draft: string
@@ -16,6 +18,7 @@ interface TermChipsInputProps {
 export function TermChipsInput({
   id,
   label,
+  icon,
   placeholder,
   terms,
   draft,
@@ -78,7 +81,8 @@ export function TermChipsInput({
   return (
     <div className="field-group">
       <label className="field-label" htmlFor={id}>
-        {label}
+        {icon}
+        <span>{label}</span>
       </label>
 
       <div className="chips-box">
@@ -91,7 +95,7 @@ export function TermChipsInput({
               aria-label={`${PT_BR.removeTermPrefix} ${term}`}
               onClick={() => removeTerm(index)}
             >
-              ×
+              <X size={13} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
             </button>
           </span>
         ))}
@@ -119,7 +123,8 @@ export function TermChipsInput({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => commitText(draft, '')}
             >
-              {PT_BR.addTermButton}
+              <Plus size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+              <span>{PT_BR.addTermButton}</span>
             </button>
           )}
         </div>
