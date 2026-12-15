@@ -1,17 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { SearchQuery } from '../types'
 import { generateProviderLinks, PROVIDERS_META } from '../brazilProviders'
 
 const baseQuery: SearchQuery = {
   terms: ['React', 'Analista Financeiro'],
   draftTerm: '',
-  excludeTerms: [],
-  draftExclude: '',
   combineMode: 'or',
   workMode: 'all',
   location: '',
   freshness: 'any',
-  includeHiringPosts: true,
 }
 
 describe('brazilProviders', () => {
@@ -24,43 +21,40 @@ describe('brazilProviders', () => {
     expect(results).toEqual([])
   })
 
-  it('uses unsubmitted draftTerm and draftExclude live without requiring Enter', () => {
+  it('uses unsubmitted draftTerm live without requiring Enter', () => {
     const results = generateProviderLinks({
       ...baseQuery,
       terms: [],
       draftTerm: 'TypeScript',
-      draftExclude: 'Estagio',
     })
 
     expect(results).toHaveLength(PROVIDERS_META.length)
     const linkedin = results.find((r) => r.id === 'linkedin_jobs')!
     expect(new URL(linkedin.links[0].url).searchParams.get('keywords')).toBe(
-      'TypeScript NOT Estagio',
+      'TypeScript',
     )
   })
 
-  it('builds LinkedIn Jobs and LinkedIn Posts URLs with filters and exclusions', () => {
+  it('builds LinkedIn Jobs and LinkedIn Posts URLs with filters', () => {
     const results = generateProviderLinks({
       ...baseQuery,
-      excludeTerms: ['Estagio', 'Banco de Talentos'],
       workMode: 'remote',
       location: 'São Paulo',
       freshness: '24h',
-      includeHiringPosts: true,
     })
 
     const jobs = results.find((r) => r.id === 'linkedin_jobs')!
     const jobsUrl = new URL(jobs.links[0].url)
     expect(jobsUrl.origin + jobsUrl.pathname).toBe('https://www.linkedin.com/jobs/search/')
     expect(jobsUrl.searchParams.get('keywords')).toBe(
-      '(React OR "Analista Financeiro") NOT (Estagio OR "Banco de Talentos")',
+      '(React OR "Analista Financeiro")',
     )
+    expect(jobsUrl.searchParams.get('geoId')).toBe('106057199')
     expect(jobsUrl.searchParams.get('location')).toBe('São Paulo')
     expect(jobsUrl.searchParams.get('f_WT')).toBe('3')
     expect(jobsUrl.searchParams.get('f_TPR')).toBe('r86400')
     expect(jobs.appliedFilters).toEqual([
       'Palavras-chave',
-      'Exclusões',
       'Modalidade',
       'Local',
       'Período',
@@ -72,18 +66,10 @@ describe('brazilProviders', () => {
       'https://www.linkedin.com/search/results/content/',
     )
     expect(postsUrl.searchParams.get('keywords')).toBe(
-      '("estamos contratando" OR "vaga" OR "hiring") AND (React OR "Analista Financeiro") NOT (Estagio OR "Banco de Talentos")',
+      '("estamos contratando" OR "vaga" OR "vagas") AND (React OR "Analista Financeiro")',
     )
     expect(postsUrl.searchParams.get('sortBy')).toBe('date_posted')
     expect(postsUrl.searchParams.get('datePosted')).toBe('past-24h')
-  })
-
-  it('omits LinkedIn Hiring Posts when includeHiringPosts is false', () => {
-    const results = generateProviderLinks({
-      ...baseQuery,
-      includeHiringPosts: false,
-    })
-    expect(results.some((r) => r.id === 'linkedin_posts')).toBe(false)
   })
 
   it('builds Gupy URLs with remote flag only for remote mode and handles OR vs AND', () => {
@@ -120,16 +106,12 @@ describe('brazilProviders', () => {
     ])
   })
 
-  it('handles special symbols and OR/AND mode on Vagas.com and Catho', () => {
+  it('handles special symbols and OR/AND mode on Catho', () => {
     const orResults = generateProviderLinks({
       ...baseQuery,
       terms: ['C#', 'C++'],
       combineMode: 'or',
     })
-    expect(orResults.find((r) => r.id === 'vagas')?.links).toEqual([
-      { label: 'C#', url: 'https://www.vagas.com.br/vagas-de-c-sharp' },
-      { label: 'C++', url: 'https://www.vagas.com.br/vagas-de-c-plus-plus' },
-    ])
     expect(orResults.find((r) => r.id === 'catho')?.links).toEqual([
       { label: 'C#', url: 'https://www.catho.com.br/vagas/c-sharp/' },
       { label: 'C++', url: 'https://www.catho.com.br/vagas/c-plus-plus/' },
@@ -140,19 +122,15 @@ describe('brazilProviders', () => {
       terms: ['React', 'TypeScript'],
       combineMode: 'and',
     })
-    expect(andResults.find((r) => r.id === 'vagas')?.links[0].url).toBe(
-      'https://www.vagas.com.br/vagas-de-react-typescript',
-    )
     expect(andResults.find((r) => r.id === 'catho')?.links[0].url).toBe(
       'https://www.catho.com.br/vagas/react-typescript/',
     )
   })
 
-  it('builds Indeed Brasil, InfoJobs, Programathor, and dynamic Google Startup ATS queries', () => {
+  it('builds Indeed Brasil, InfoJobs, and Programathor queries', () => {
     const results = generateProviderLinks({
       ...baseQuery,
       terms: ['Python', 'Django'],
-      excludeTerms: ['Estagio'],
       combineMode: 'and',
       workMode: 'hybrid',
       location: 'Curitiba',
@@ -160,7 +138,7 @@ describe('brazilProviders', () => {
 
     const indeedUrl = new URL(results.find((r) => r.id === 'indeed_br')!.links[0].url)
     expect(indeedUrl.origin + indeedUrl.pathname).toBe('https://br.indeed.com/jobs')
-    expect(indeedUrl.searchParams.get('q')).toBe('(Python AND Django) -Estagio')
+    expect(indeedUrl.searchParams.get('q')).toBe('(Python AND Django)')
     expect(indeedUrl.searchParams.get('l')).toBe('Curitiba')
 
     const infojobsUrl = new URL(results.find((r) => r.id === 'infojobs')!.links[0].url)
@@ -176,16 +154,6 @@ describe('brazilProviders', () => {
       'https://programathor.com.br/jobs',
     )
     expect(programathorUrl.searchParams.get('q')).toBe('Python Django')
-
-    const googleAtsUrl = new URL(
-      results.find((r) => r.id === 'google_ats')!.links[0].url,
-    )
-    const q = googleAtsUrl.searchParams.get('q')
-    expect(q).toContain('(site:boards.greenhouse.io OR site:jobs.lever.co)')
-    expect(q).toContain('(Python AND Django)')
-    expect(q).toContain('Curitiba')
-    expect(q).toContain('("Híbrido" OR "Hybrid")')
-    expect(q).toContain('-Estagio')
   })
 
   it('respects enabledIds filter', () => {
@@ -203,13 +171,59 @@ describe('brazilProviders', () => {
       combineMode: 'or',
     })
 
-    expect(results.find((r) => r.id === 'vagas')?.links).toEqual([
-      { label: 'Node.js', url: 'https://www.vagas.com.br/vagas-de-nodejs' },
-      { label: 'Estágio', url: 'https://www.vagas.com.br/vagas-de-estagio' },
-    ])
     expect(results.find((r) => r.id === 'catho')?.links).toEqual([
       { label: 'Node.js', url: 'https://www.catho.com.br/vagas/nodejs/' },
       { label: 'Estágio', url: 'https://www.catho.com.br/vagas/estagio/' },
     ])
+  })
+
+  it('builds GeekHunter URLs with workModality, cityName, and publishedAfter', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+    try {
+      const orResults = generateProviderLinks({
+        ...baseQuery,
+        terms: ['React', 'TypeScript'],
+        combineMode: 'or',
+        workMode: 'onsite',
+        location: 'Florianópolis',
+        freshness: '7d',
+      })
+
+      const geekOr = orResults.find((r) => r.id === 'geekhunter')!
+      expect(geekOr.appliedFilters).toEqual([
+        'Palavras-chave',
+        'Modalidade',
+        'Local',
+        'Período',
+      ])
+      expect(geekOr.links).toEqual([
+        {
+          label: 'React',
+          url: 'https://www.geekhunter.com/pt/vagas?searchTerm=React&workModality=inPerson&cityName=Florian%C3%B3polis&publishedAfter=2026-12-08',
+        },
+        {
+          label: 'TypeScript',
+          url: 'https://www.geekhunter.com/pt/vagas?searchTerm=TypeScript&workModality=inPerson&cityName=Florian%C3%B3polis&publishedAfter=2026-12-08',
+        },
+      ])
+
+      const andResults = generateProviderLinks({
+        ...baseQuery,
+        terms: ['React', 'Node.js'],
+        combineMode: 'and',
+        workMode: 'remote',
+        freshness: '24h',
+      })
+      const geekAnd = andResults.find((r) => r.id === 'geekhunter')!
+      expect(geekAnd.links).toEqual([
+        {
+          label: 'React + Node.js',
+          url: 'https://www.geekhunter.com/pt/vagas?searchTerm=React+Node.js&workModality=remote&publishedAfter=2026-12-14',
+        },
+      ])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
