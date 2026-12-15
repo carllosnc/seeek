@@ -44,7 +44,7 @@ export function toSlug(term: string): string {
     .replace(/c\+\+/g, 'c-plus-plus')
     .replace(/\.net/g, 'dotnet')
     .replace(/node\.js/g, 'nodejs')
-    .replace(/[\/&]/g, ' ')
+    .replace(/[/&]/g, ' ')
 
   return normalizedSymbols
     .normalize('NFD')
