@@ -1,3 +1,4 @@
+import { Calendar, Laptop, MapPin } from 'lucide-react'
 import { PT_BR } from '../data/ptBR'
 import type { CombineMode, Freshness, WorkMode } from '../providers/types'
 
@@ -6,7 +7,6 @@ interface FiltersState {
   workMode: WorkMode
   location: string
   freshness: Freshness
-  includeHiringPosts: boolean
 }
 
 interface FiltersBarProps extends FiltersState {
@@ -18,7 +18,6 @@ export function FiltersBar({
   workMode,
   location,
   freshness,
-  includeHiringPosts,
   onChange,
 }: FiltersBarProps) {
   return (
@@ -53,7 +52,14 @@ export function FiltersBar({
       <div className="filters-row">
         <div className="field-group">
           <label className="field-label" htmlFor="work-mode-select">
-            {PT_BR.workModeLabel}
+            <Laptop
+              size={15}
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="field-icon"
+              aria-hidden="true"
+            />
+            <span>{PT_BR.workModeLabel}</span>
           </label>
           <select
             id="work-mode-select"
@@ -71,7 +77,14 @@ export function FiltersBar({
 
         <div className="field-group">
           <label className="field-label" htmlFor="freshness-select">
-            {PT_BR.freshnessLabel}
+            <Calendar
+              size={15}
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="field-icon"
+              aria-hidden="true"
+            />
+            <span>{PT_BR.freshnessLabel}</span>
           </label>
           <select
             id="freshness-select"
@@ -92,7 +105,14 @@ export function FiltersBar({
 
       <div className="field-group">
         <label className="field-label" htmlFor="location-input">
-          {PT_BR.locationLabel}
+          <MapPin
+            size={15}
+            strokeWidth={2}
+            absoluteStrokeWidth
+            className="field-icon"
+            aria-hidden="true"
+          />
+          <span>{PT_BR.locationLabel}</span>
         </label>
         <input
           id="location-input"
@@ -103,15 +123,6 @@ export function FiltersBar({
           onChange={(e) => onChange({ location: e.target.value })}
         />
       </div>
-
-      <label className="checkbox-row">
-        <input
-          type="checkbox"
-          checked={includeHiringPosts}
-          onChange={(e) => onChange({ includeHiringPosts: e.target.checked })}
-        />
-        <span>{PT_BR.includeHiringPostsLabel}</span>
-      </label>
     </div>
   )
 }
