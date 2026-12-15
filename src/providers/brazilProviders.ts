@@ -1,6 +1,5 @@
 import {
   buildBooleanQuery,
-  formatBooleanTerm,
   mergeActiveTerms,
   toSlug,
 } from '../lib/normalize'
@@ -20,21 +19,18 @@ export const PROVIDERS_META: ReadonlyArray<ProviderMeta> = [
   { id: 'linkedin_posts', name: 'LinkedIn Posts', category: 'Posts' },
   { id: 'gupy', name: 'Gupy', category: 'Vagas' },
   { id: 'indeed_br', name: 'Indeed Brasil', category: 'Vagas' },
-  { id: 'vagas', name: 'Vagas.com', category: 'Vagas' },
   { id: 'infojobs', name: 'InfoJobs Brasil', category: 'Vagas' },
   { id: 'catho', name: 'Catho', category: 'Vagas' },
   { id: 'programathor', name: 'Programathor', category: 'Tech' },
-  { id: 'google_ats', name: 'Greenhouse e Lever (Google)', category: 'Startups' },
+  { id: 'geekhunter', name: 'GeekHunter', category: 'Tech' },
 ]
 
 interface BuildContext {
   terms: string[]
-  excludeTerms: string[]
   combineMode: CombineMode
   workMode: WorkMode
   location: string
   freshness: Freshness
-  includeHiringPosts: boolean
 }
 
 const LINKEDIN_WORK_MODE: Record<Exclude<WorkMode, 'all'>, string> = {
@@ -55,10 +51,20 @@ const LINKEDIN_POST_FRESHNESS: Record<Exclude<Freshness, 'any'>, string> = {
   '30d': 'past-month',
 }
 
-const GOOGLE_WORK_MODE_QUERY: Record<Exclude<WorkMode, 'all'>, string> = {
-  remote: '("Remoto" OR "Remote")',
-  hybrid: '("Híbrido" OR "Hybrid")',
-  onsite: '("Presencial" OR "On-site")',
+const GEEKHUNTER_WORK_MODE: Record<Exclude<WorkMode, 'all'>, string> = {
+  onsite: 'inPerson',
+  hybrid: 'hybrid',
+  remote: 'remote',
+}
+
+const GEEKHUNTER_FRESHNESS_DAYS: Record<Exclude<Freshness, 'any'>, number> = {
+  '24h': 1,
+  '7d': 7,
+  '30d': 30,
+}
+
+function daysAgoIsoDate(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
 }
 
 function withQueryParams(
@@ -76,22 +82,11 @@ function withQueryParams(
 
 function buildLinkedInKeywords(
   terms: string[],
-  excludeTerms: string[],
   mode: CombineMode,
   prefix?: string,
 ): string {
   const main = buildBooleanQuery(terms, mode)
-  const base = prefix ? `${prefix} AND ${main}` : main
-  if (excludeTerms.length === 0) return base
-  const excluded = buildBooleanQuery(excludeTerms, 'or')
-  return `${base} NOT ${excluded}`
-}
-
-function buildMinusExclusions(excludeTerms: string[]): string {
-  return excludeTerms
-    .map((term) => `-${formatBooleanTerm(term)}`)
-    .filter((item) => item.length > 1)
-    .join(' ')
+  return prefix ? `${prefix} AND ${main}` : main
 }
 
 function buildTermLinks(
@@ -120,7 +115,6 @@ function buildTermLinks(
 }
 
 interface ProviderBuilder {
-  isVisible?: (ctx: BuildContext) => boolean
   build: (ctx: BuildContext) => {
     appliedFilters: string[]
     links: ProviderLink[]
@@ -131,17 +125,13 @@ const PROVIDER_BUILDERS: Record<ProviderId, ProviderBuilder> = {
   linkedin_jobs: {
     build: (ctx) => {
       const appliedFilters = ['Palavras-chave']
-      if (ctx.excludeTerms.length > 0) appliedFilters.push('Exclusões')
       if (ctx.workMode !== 'all') appliedFilters.push('Modalidade')
       appliedFilters.push('Local')
       if (ctx.freshness !== 'any') appliedFilters.push('Período')
 
       const url = withQueryParams('https://www.linkedin.com/jobs/search/', {
-        keywords: buildLinkedInKeywords(
-          ctx.terms,
-          ctx.excludeTerms,
-          ctx.combineMode,
-        ),
+        keywords: buildLinkedInKeywords(ctx.terms, ctx.combineMode),
+        geoId: '106057199',
         location: ctx.location || 'Brasil',
         f_WT:
           ctx.workMode === 'all' ? undefined : LINKEDIN_WORK_MODE[ctx.workMode],
@@ -159,10 +149,8 @@ const PROVIDER_BUILDERS: Record<ProviderId, ProviderBuilder> = {
   },
 
   linkedin_posts: {
-    isVisible: (ctx) => ctx.includeHiringPosts,
     build: (ctx) => {
       const appliedFilters = ['Palavras-chave', 'Posts recentes']
-      if (ctx.excludeTerms.length > 0) appliedFilters.push('Exclusões')
       if (ctx.freshness !== 'any') appliedFilters.push('Período')
 
       const url = withQueryParams(
@@ -170,9 +158,8 @@ const PROVIDER_BUILDERS: Record<ProviderId, ProviderBuilder> = {
         {
           keywords: buildLinkedInKeywords(
             ctx.terms,
-            ctx.excludeTerms,
             ctx.combineMode,
-            '("estamos contratando" OR "vaga" OR "hiring")',
+            '("estamos contratando" OR "vaga" OR "vagas")',
           ),
           sortBy: 'date_posted',
           datePosted:
@@ -212,12 +199,9 @@ const PROVIDER_BUILDERS: Record<ProviderId, ProviderBuilder> = {
   indeed_br: {
     build: (ctx) => {
       const appliedFilters = ['Palavras-chave']
-      const main = buildBooleanQuery(ctx.terms, ctx.combineMode)
-      const exclusions = buildMinusExclusions(ctx.excludeTerms)
-      if (exclusions) appliedFilters.push('Exclusões')
+      const q = buildBooleanQuery(ctx.terms, ctx.combineMode)
       if (ctx.location) appliedFilters.push('Local')
 
-      const q = exclusions ? `${main} ${exclusions}` : main
       const url = withQueryParams('https://br.indeed.com/jobs', {
         q,
         l: ctx.location || undefined,
@@ -226,20 +210,6 @@ const PROVIDER_BUILDERS: Record<ProviderId, ProviderBuilder> = {
       return {
         appliedFilters,
         links: [{ label: 'Abrir vagas', url }],
-      }
-    },
-  },
-
-  vagas: {
-    build: (ctx) => {
-      const links = buildTermLinks(ctx.terms, ctx.combineMode, (phrase) => {
-        const slug = toSlug(phrase)
-        return slug ? `https://www.vagas.com.br/vagas-de-${slug}` : ''
-      })
-
-      return {
-        appliedFilters: ['Palavras-chave'],
-        links,
       }
     },
   },
@@ -288,34 +258,27 @@ const PROVIDER_BUILDERS: Record<ProviderId, ProviderBuilder> = {
     },
   },
 
-  google_ats: {
+  geekhunter: {
     build: (ctx) => {
-      const appliedFilters = ['Palavras-chave', 'Local']
-      const parts = [
-        '(site:boards.greenhouse.io OR site:jobs.lever.co)',
-        buildBooleanQuery(ctx.terms, ctx.combineMode),
-        ctx.location ? formatBooleanTerm(ctx.location) : '(Brasil OR Brazil)',
-      ]
+      const appliedFilters = ['Palavras-chave']
+      if (ctx.workMode !== 'all') appliedFilters.push('Modalidade')
+      if (ctx.location) appliedFilters.push('Local')
+      if (ctx.freshness !== 'any') appliedFilters.push('Período')
 
-      if (ctx.workMode !== 'all') {
-        appliedFilters.push('Modalidade')
-        parts.push(GOOGLE_WORK_MODE_QUERY[ctx.workMode])
-      }
+      const links = buildTermLinks(ctx.terms, ctx.combineMode, (phrase) =>
+        withQueryParams('https://www.geekhunter.com/pt/vagas', {
+          searchTerm: phrase,
+          workModality:
+            ctx.workMode === 'all' ? undefined : GEEKHUNTER_WORK_MODE[ctx.workMode],
+          cityName: ctx.location || undefined,
+          publishedAfter:
+            ctx.freshness === 'any'
+              ? undefined
+              : daysAgoIsoDate(GEEKHUNTER_FRESHNESS_DAYS[ctx.freshness]),
+        }),
+      )
 
-      const exclusions = buildMinusExclusions(ctx.excludeTerms)
-      if (exclusions) {
-        appliedFilters.push('Exclusões')
-        parts.push(exclusions)
-      }
-
-      const url = withQueryParams('https://www.google.com/search', {
-        q: parts.join(' '),
-      })
-
-      return {
-        appliedFilters,
-        links: [{ label: 'Buscar no Google', url }],
-      }
+      return { appliedFilters, links }
     },
   },
 }
@@ -330,15 +293,12 @@ export function generateProviderLinks(
   const terms = mergeActiveTerms(query.terms, query.draftTerm)
   if (terms.length === 0) return []
 
-  const excludeTerms = mergeActiveTerms(query.excludeTerms, query.draftExclude)
   const ctx: BuildContext = {
     terms,
-    excludeTerms,
     combineMode: query.combineMode,
     workMode: query.workMode,
     location: query.location.trim(),
     freshness: query.freshness,
-    includeHiringPosts: query.includeHiringPosts,
   }
 
   const allowed = enabledIds ? new Set(enabledIds) : null
@@ -348,8 +308,6 @@ export function generateProviderLinks(
     if (allowed && !allowed.has(meta.id)) continue
 
     const builder = PROVIDER_BUILDERS[meta.id]
-    if (builder.isVisible && !builder.isVisible(ctx)) continue
-
     const built = builder.build(ctx)
     if (built.links.length === 0) continue
 
