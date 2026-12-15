@@ -9,24 +9,20 @@ export type ProviderId =
   | 'linkedin_posts'
   | 'gupy'
   | 'indeed_br'
-  | 'vagas'
   | 'infojobs'
   | 'catho'
   | 'programathor'
-  | 'google_ats'
+  | 'geekhunter'
 
-export type ProviderCategory = 'Vagas' | 'Posts' | 'Tech' | 'Startups'
+export type ProviderCategory = 'Vagas' | 'Posts' | 'Tech'
 
 export interface SearchQuery {
   terms: string[]
   draftTerm?: string
-  excludeTerms: string[]
-  draftExclude?: string
   combineMode: CombineMode
   workMode: WorkMode
   location: string
   freshness: Freshness
-  includeHiringPosts: boolean
 }
 
 export interface ProviderLink {
