@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, ExternalLink } from 'lucide-react'
+import { Check, Copy, ArrowSquareOut as ExternalLink } from '@phosphor-icons/react'
 import { PT_BR } from '../data/ptBR'
 import type { ProviderCardResult } from '../providers/types'
 import { ProviderLogo } from './ProviderLogo'
@@ -71,14 +71,10 @@ export function ProviderCard({ card }: ProviderCardProps) {
                   <span className="icon-swap" aria-hidden="true">
                     <Check
                       size={15}
-                      strokeWidth={2}
-                      absoluteStrokeWidth
                       className={isCopied ? 'icon-layer shown' : 'icon-layer hidden'}
                     />
                     <Copy
                       size={15}
-                      strokeWidth={2}
-                      absoluteStrokeWidth
                       className={isCopied ? 'icon-layer hidden' : 'icon-layer shown'}
                     />
                   </span>
@@ -92,8 +88,6 @@ export function ProviderCard({ card }: ProviderCardProps) {
                 >
                   <ExternalLink
                     size={15}
-                    strokeWidth={2}
-                    absoluteStrokeWidth
                     aria-hidden="true"
                   />
                   <span>{PT_BR.openLinkButton}</span>
