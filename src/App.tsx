@@ -3,12 +3,16 @@ import {
   AlertCircle,
   Briefcase,
   ExternalLink,
+  FileCheck2,
+  FilePenLine,
   Globe,
   Link2,
   RotateCcw,
   Search,
   SlidersHorizontal,
 } from 'lucide-react'
+import { AtsChecker } from './components/AtsChecker'
+import { ResumeBuilder } from './components/ResumeBuilder'
 import { FiltersBar } from './components/FiltersBar'
 import { ProviderCard } from './components/ProviderCard'
 import { TermChipsInput } from './components/TermChipsInput'
@@ -24,6 +28,8 @@ import {
 } from './providers/brazilProviders'
 import type { ProviderId, SearchQuery } from './providers/types'
 
+type AppTab = 'search' | 'ats' | 'builder'
+
 const INITIAL_QUERY: SearchQuery = {
   terms: [],
   draftTerm: '',
@@ -34,16 +40,18 @@ const INITIAL_QUERY: SearchQuery = {
 }
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<AppTab>('search')
   const [query, setQuery] = useState<SearchQuery>(INITIAL_QUERY)
   const [selectedProviders, setSelectedProviders] = useState<ProviderId[]>(() =>
     loadSelectedProviders(),
   )
   const [popupNotice, setPopupNotice] = useState<string | null>(null)
 
-  const hasKeywords = useMemo(
-    () => mergeActiveTerms(query.terms, query.draftTerm).length > 0,
+  const activeKeywords = useMemo(
+    () => mergeActiveTerms(query.terms, query.draftTerm),
     [query.terms, query.draftTerm],
   )
+  const hasKeywords = activeKeywords.length > 0
 
   const results = useMemo(
     () => generateProviderLinks(query, selectedProviders),
@@ -104,20 +112,79 @@ export default function App() {
   return (
     <main className="page-shell">
       <header className="app-header">
-        <h1 className="app-title">
-          <Briefcase
-            size={24}
-            strokeWidth={2}
-            absoluteStrokeWidth
-            className="title-icon"
-            aria-hidden="true"
-          />
-          <span>{PT_BR.appName}</span>
-        </h1>
-        <p className="app-subtitle">{PT_BR.appSubtitle}</p>
+        <div className="app-header-top">
+          <div>
+            <h1 className="app-title">
+              <Briefcase
+                size={24}
+                strokeWidth={2}
+                absoluteStrokeWidth
+                className="title-icon"
+                aria-hidden="true"
+              />
+              <span>{PT_BR.appName}</span>
+            </h1>
+            <p className="app-subtitle">{PT_BR.appSubtitle}</p>
+          </div>
+
+          <div className="app-tabs" role="tablist" aria-label="Modos do jobseek">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'search'}
+              className={`app-tab has-icon ${activeTab === 'search' ? 'active' : ''}`}
+              onClick={() => setActiveTab('search')}
+            >
+              <Search
+                size={15}
+                strokeWidth={2}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{PT_BR.tabSearch}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'ats'}
+              className={`app-tab has-icon ${activeTab === 'ats' ? 'active' : ''}`}
+              onClick={() => setActiveTab('ats')}
+            >
+              <FileCheck2
+                size={15}
+                strokeWidth={2}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{PT_BR.tabAts}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'builder'}
+              className={`app-tab has-icon ${activeTab === 'builder' ? 'active' : ''}`}
+              onClick={() => setActiveTab('builder')}
+            >
+              <FilePenLine
+                size={15}
+                strokeWidth={2}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>Criar currículo</span>
+            </button>
+          </div>
+        </div>
       </header>
 
-      <div className="two-column-layout">
+      <div style={{ display: activeTab === 'ats' ? undefined : 'none' }}>
+        <AtsChecker searchKeywords={activeKeywords} />
+      </div>
+      <div style={{ display: activeTab === 'builder' ? undefined : 'none' }}>
+        <ResumeBuilder searchKeywords={activeKeywords} />
+      </div>
+      {activeTab === 'search' && (
+        <div className="two-column-layout">
         <section className="column-stack" aria-label={PT_BR.setupTitle}>
           <section className="surface-card search-stack">
             <div className="section-header">
@@ -277,7 +344,8 @@ export default function App() {
             </div>
           )}
         </section>
-      </div>
+        </div>
+      )}
     </main>
   )
 }
