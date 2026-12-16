@@ -1,7 +1,7 @@
 import { PROVIDERS_META } from '../providers/brazilProviders'
 import type { ProviderId } from '../providers/types'
 
-const SELECTED_PROVIDERS_KEY = 'jobseek.selectedProviders.v1'
+const SELECTED_PROVIDERS_KEY = 'seeek.selectedProviders.v1'
 
 const VALID_PROVIDER_IDS = new Set<ProviderId>(
   PROVIDERS_META.map((provider) => provider.id),

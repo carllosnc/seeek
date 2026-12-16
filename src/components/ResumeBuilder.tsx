@@ -16,7 +16,7 @@ import { buildDocxFileName, draftToPlainText, exportDraftToDocxBlob } from '../b
 import { parseExtractedToDraft } from '../builder/parseResume'
 import { createEmptyDraft, type ResumeDraft } from '../builder/types'
 
-const DRAFT_STORAGE_KEY = 'jobseek:resume-draft:v1'
+const DRAFT_STORAGE_KEY = 'seeek:resume-draft:v1'
 
 function loadInitialDraft(defaultTitle: string): ResumeDraft {
   try {

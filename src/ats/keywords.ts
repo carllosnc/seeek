@@ -121,7 +121,7 @@ function stripTrailingPunctuation(token: string): string {
 }
 
 /**
- * Combines active jobseek search keywords with high-signal terms from an optional job description.
+ * Combines active seeek search keywords with high-signal terms from an optional job description.
  */
 export function extractTargetKeywords(
   searchKeywords: string[],

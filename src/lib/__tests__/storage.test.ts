@@ -16,7 +16,7 @@ describe('storage helpers', () => {
     expect(loadSelectedProviders()).toEqual(['linkedin_jobs', 'gupy'])
 
     window.localStorage.setItem(
-      'jobseek.selectedProviders.v1',
+      'seeek.selectedProviders.v1',
       JSON.stringify(['linkedin_jobs', 'invalid_provider']),
     )
     expect(loadSelectedProviders()).toEqual(['linkedin_jobs'])
@@ -24,23 +24,23 @@ describe('storage helpers', () => {
 
   it('falls back to default providers when non-empty array contains only invalid ids and deduplicates valid ones', () => {
     window.localStorage.setItem(
-      'jobseek.selectedProviders.v1',
+      'seeek.selectedProviders.v1',
       JSON.stringify(['invalid_provider', 123]),
     )
     expect(loadSelectedProviders()).toEqual(PROVIDERS_META.map((p) => p.id))
 
     window.localStorage.setItem(
-      'jobseek.selectedProviders.v1',
+      'seeek.selectedProviders.v1',
       JSON.stringify(['gupy', 'gupy', 'linkedin_jobs']),
     )
     expect(loadSelectedProviders()).toEqual(['gupy', 'linkedin_jobs'])
 
-    window.localStorage.setItem('jobseek.selectedProviders.v1', JSON.stringify([]))
+    window.localStorage.setItem('seeek.selectedProviders.v1', JSON.stringify([]))
     expect(loadSelectedProviders()).toEqual([])
   })
 
   it('recovers safely from corrupted JSON in localStorage', () => {
-    window.localStorage.setItem('jobseek.selectedProviders.v1', '{broken json')
+    window.localStorage.setItem('seeek.selectedProviders.v1', '{broken json')
 
     expect(loadSelectedProviders()).toEqual(PROVIDERS_META.map((p) => p.id))
   })

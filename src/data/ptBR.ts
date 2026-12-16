@@ -1,7 +1,7 @@
 import type { CombineMode, Freshness, WorkMode } from '../providers/types'
 
 export const PT_BR = {
-  appName: 'jobseek',
+  appName: 'seeek',
   appSubtitle:
     'Digite suas palavras-chave e gere links prontos para buscar vagas no Brasil.',
   keywordsLabel: 'Palavras-chave',
