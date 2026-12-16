@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+# seeek
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Smart job search link generator, ATS resume checker, and editable A4 resume builder.
 
-Currently, two official plugins are available:
+**Live:** [seeek.carllos-nc.workers.dev](https://seeek.carllos-nc.workers.dev)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Job Search**: Generate ready-to-open search links across major Brazilian job portals with keyword, work mode, location, and freshness filters.
+- **ATS Resume Checker**: Upload a PDF or DOCX resume to score keyword match and formatting against a job description.
+- **Editable A4 Resume Builder**: Edit sections inline, import from PDF/DOCX, and export a clean ATS-friendly PDF.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Build & Test
+
+```bash
+npm run build
+npm test
+```
+
+## Deployment
+
+Pushes to `main` automatically build and deploy to Cloudflare Workers via GitHub Actions (`.github/workflows/deploy.yml`).
