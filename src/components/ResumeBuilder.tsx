@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Copy, Download, FileUp, Plus, Printer, RotateCcw, X } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  DownloadSimple as Download,
+  FileArrowUp as FileUp,
+  Plus,
+  Printer,
+  ArrowCounterClockwise as RotateCcw,
+  X,
+} from '@phosphor-icons/react'
+import { Toast } from './Toast'
 import { analyzeResume } from '../ats/analyzeResume'
 import { extractResumeFromFile } from '../ats/extractResume'
 import { buildDocxFileName, draftToPlainText, exportDraftToDocxBlob } from '../builder/exportResume'
@@ -165,7 +175,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
             disabled={importing}
             onClick={() => fileInputRef.current?.click()}
           >
-            <FileUp size={15} strokeWidth={2} aria-hidden="true" />
+            <FileUp size={15} aria-hidden="true" />
             <span>{importing ? 'Lendo arquivo...' : 'Importar PDF/DOCX'}</span>
           </button>
           <button
@@ -174,7 +184,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
             disabled={!plainText.trim()}
             onClick={() => window.print()}
           >
-            <Printer size={15} strokeWidth={2} aria-hidden="true" />
+            <Printer size={15} aria-hidden="true" />
             <span>Exportar PDF</span>
           </button>
           <button
@@ -182,7 +192,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
             disabled={exporting || !plainText.trim()}
             onClick={() => void handleDownloadDocx()}
           >
-            <Download size={15} strokeWidth={2} aria-hidden="true" />
+            <Download size={15} aria-hidden="true" />
             <span>{exporting ? 'Gerando .docx...' : 'Baixar .docx'}</span>
           </button>
           <button
@@ -190,17 +200,23 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
             disabled={!plainText.trim()}
             onClick={() => void handleCopyText()}
           >
-            {copied ? <Check size={15} strokeWidth={2} aria-hidden="true" /> : <Copy size={15} strokeWidth={2} aria-hidden="true" />}
+            {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
             <span>{copied ? 'Copiado!' : 'Copiar texto'}</span>
           </button>
           <button type="button" className="ghost-btn builder-reset-btn" onClick={handleReset}>
-            <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+            <RotateCcw size={14} aria-hidden="true" />
             <span>Limpar</span>
           </button>
         </div>
 
-        {importedName && <p className="field-hint">Importado: {importedName}</p>}
-        {importError && <p className="ats-error-text">{importError}</p>}
+        <Toast
+          message={importError ?? (importedName ? `Importado: ${importedName}` : null)}
+          variant={importError ? 'error' : 'success'}
+          onClose={() => {
+            setImportError(null)
+            setImportedName(null)
+          }}
+        />
       </section>
 
       <section className="surface-card a4-resume-sheet" aria-label="Folha do currículo">
@@ -295,7 +311,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
 
         <div className="a4-section">
           <div className="a4-section-header-row">
-            <h3 className="a4-section-title">HABILIDADES TÉCNICAS</h3>
+            <h3 className="a4-section-title">HABILIDADES</h3>
             <button
               type="button"
               className="ghost-btn a4-print-hide"
@@ -305,7 +321,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                 setHighlightId(`skill-${next.length - 1}`)
               }}
             >
-              <Plus size={13} strokeWidth={2} aria-hidden="true" />
+              <Plus size={13} aria-hidden="true" />
               <span>Adicionar</span>
             </button>
           </div>
@@ -359,7 +375,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                       aria-label="Remover habilidade"
                       onClick={() => setDraft({ ...draft, skills: rows.filter((_, i) => i !== idx) })}
                     >
-                      <X size={11} strokeWidth={2.2} aria-hidden="true" />
+                      <X size={11} aria-hidden="true" />
                     </button>
                   )}
                 </p>
@@ -386,7 +402,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                 setHighlightId(`exp-${newId}`)
               }}
             >
-              <Plus size={13} strokeWidth={2} aria-hidden="true" />
+              <Plus size={13} aria-hidden="true" />
               <span>Adicionar</span>
             </button>
           </div>
@@ -446,7 +462,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                       })
                     }
                   >
-                    <X size={11} strokeWidth={2.2} aria-hidden="true" />
+                    <X size={11} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -484,7 +500,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                           setDraft({ ...draft, experience: nextExp })
                         }}
                       >
-                        <X size={11} strokeWidth={2.2} aria-hidden="true" />
+                        <X size={11} aria-hidden="true" />
                       </button>
                     )}
                   </li>
@@ -504,7 +520,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                   setHighlightId(`${exp.id}-bullet-${nextBullets.length - 1}`)
                 }}
               >
-                <Plus size={12} strokeWidth={2} aria-hidden="true" />
+                <Plus size={12} aria-hidden="true" />
                 <span>Adicionar tópico</span>
               </button>
             </div>
@@ -529,7 +545,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                 setHighlightId(`edu-${newId}`)
               }}
             >
-              <Plus size={13} strokeWidth={2} aria-hidden="true" />
+              <Plus size={13} aria-hidden="true" />
               <span>Adicionar</span>
             </button>
           </div>
@@ -589,7 +605,7 @@ export function ResumeBuilder({ searchKeywords }: ResumeBuilderProps) {
                       })
                     }
                   >
-                    <X size={11} strokeWidth={2.2} aria-hidden="true" />
+                    <X size={11} aria-hidden="true" />
                   </button>
                 )}
               </div>
