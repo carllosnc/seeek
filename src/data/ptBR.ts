@@ -50,4 +50,31 @@ export const PT_BR = {
     blockedCount === 1
       ? 'O navegador bloqueou 1 aba automática. Permita pop-ups para este site ou abra o link direto no cartão.'
       : `O navegador bloqueou ${blockedCount} abas automáticas. Permita pop-ups para este site ou abra os links pelos cartões abaixo.`,
+  tabSearch: 'Buscar vagas',
+  tabAts: 'Verificar currículo (ATS)',
+  atsSetupTitle: 'Enviar currículo',
+  atsResultsTitle: 'Diagnóstico ATS',
+  atsDropzoneTitle: 'Arraste seu currículo em PDF ou DOCX',
+  atsDropzoneHint: 'Ou clique para selecionar no computador (máx. 5 MB). Nada sai do seu navegador.',
+  atsSelectFileButton: 'Escolher PDF ou DOCX',
+  atsReplaceFileButton: 'Atualizar currículo',
+  atsAnalyzing: 'Analisando currículo...',
+  atsTargetTitle: 'Vaga e palavras-chave',
+  atsActiveKeywordsLabel: 'Palavras-chave da busca:',
+  atsNoActiveKeywords: 'Nenhuma palavra-chave ativa na aba Buscar vagas.',
+  atsJobDescriptionLabel: 'Descrição da vaga (opcional)',
+  atsJobDescriptionPlaceholder:
+    'Cole os requisitos da vaga para comparar as palavras-chave com o seu currículo...',
+  atsClearButton: 'Limpar análise',
+  atsEmptyTitle: 'Envie um currículo em PDF ou DOCX para calcular sua nota ATS',
+  atsEmptyHint:
+    'O verificador avalia leitura do robô, layout sem tabelas/colunas, contato, seções padrão, métricas e aderência de palavras-chave.',
+  atsImprovementsTitle: 'O que precisa melhorar',
+  atsAllGoodTitle: 'Nenhum ponto crítico ou ajuste pendente encontrado.',
+  atsPassedTitle: 'O que já está certo',
+  atsKeywordsTitle: 'Palavras-chave analisadas',
+  atsMatchedLabel: 'Encontradas',
+  atsMissingLabel: 'Faltando',
+  atsMetaPages: (pages: number, words: number, format: string) =>
+    `${format.toUpperCase()} · ${pages} ${pages === 1 ? 'página' : 'páginas'} · ${words} palavras`,
 } as const
