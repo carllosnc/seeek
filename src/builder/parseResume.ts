@@ -70,7 +70,12 @@ function parseExperienceLines(lines: string[]): ExperienceEntry[] {
     } else if (!current.company && !isBullet) {
       current.company = line
     } else if (current.bullets.length > 0) {
-      current.bullets[current.bullets.length - 1] = `${current.bullets[current.bullets.length - 1]} ${line}`.trim()
+      const prev = current.bullets[current.bullets.length - 1].trim()
+      if (/[.!?]$/.test(prev) && /^[A-ZÀ-Ý]/.test(line)) {
+        current.bullets.push(line)
+      } else {
+        current.bullets[current.bullets.length - 1] = `${prev} ${line}`.trim()
+      }
     } else {
       current.bullets.push(line)
     }
