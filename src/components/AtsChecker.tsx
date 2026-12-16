@@ -1,16 +1,16 @@
 import { useMemo, useRef, useState } from 'react'
 import {
-  AlertTriangle,
-  CheckCircle2,
-  FileCheck2,
+  Warning as AlertTriangle,
+  CheckCircle as CheckCircle2,
+  FileText as FileCheck2,
   FileText,
-  FileUp,
-  Loader2,
-  RotateCcw,
-  Sparkles,
+  FileArrowUp as FileUp,
+  SpinnerGap as Loader2,
+  ArrowCounterClockwise as RotateCcw,
+  Sparkle as Sparkles,
   Tag,
   XCircle,
-} from 'lucide-react'
+} from '@phosphor-icons/react'
 import { analyzeResume } from '../ats/analyzeResume'
 import { extractResumeFromFile } from '../ats/extractResume'
 import type { AtsCheckItem, ExtractedResume } from '../ats/types'
@@ -41,8 +41,6 @@ function CheckRow({ item }: { item: AtsCheckItem }) {
         <div className="ats-check-title-row">
           <Icon
             size={16}
-            strokeWidth={2}
-            absoluteStrokeWidth
             className={`ats-status-icon status-${item.status}`}
             aria-hidden="true"
           />
@@ -137,8 +135,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
             <h2 className="section-title">
               <FileUp
                 size={16}
-                strokeWidth={2}
-                absoluteStrokeWidth
                 className="section-icon"
                 aria-hidden="true"
               />
@@ -148,8 +144,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
               <button type="button" className="has-icon" onClick={handleClear}>
                 <RotateCcw
                   size={15}
-                  strokeWidth={2}
-                  absoluteStrokeWidth
                   aria-hidden="true"
                 />
                 <span>{PT_BR.atsClearButton}</span>
@@ -178,8 +172,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
 
             <FileText
               size={24}
-              strokeWidth={1.75}
-              absoluteStrokeWidth
               className="ats-dropzone-icon"
               aria-hidden="true"
             />
@@ -195,16 +187,12 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
               {isAnalyzing ? (
                 <Loader2
                   size={15}
-                  strokeWidth={2}
-                  absoluteStrokeWidth
                   className="spin-icon"
                   aria-hidden="true"
                 />
               ) : (
                 <FileUp
                   size={15}
-                  strokeWidth={2}
-                  absoluteStrokeWidth
                   aria-hidden="true"
                 />
               )}
@@ -219,12 +207,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
 
             {extracted && (
               <div className="ats-file-pill">
-                <FileCheck2
-                  size={14}
-                  strokeWidth={2}
-                  absoluteStrokeWidth
-                  aria-hidden="true"
-                />
                 <span>
                   {extracted.fileName} · {formatFileSize(extracted.fileSize)}
                 </span>
@@ -236,8 +218,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
             <div className="ats-error-box" role="alert">
               <XCircle
                 size={16}
-                strokeWidth={2}
-                absoluteStrokeWidth
                 className="section-icon"
                 aria-hidden="true"
               />
@@ -250,35 +230,16 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
           <h2 className="section-title">
             <Tag
               size={16}
-              strokeWidth={2}
-              absoluteStrokeWidth
               className="section-icon"
               aria-hidden="true"
             />
             <span>{PT_BR.atsTargetTitle}</span>
           </h2>
 
-          <div className="ats-active-keywords">
-            <span className="helper-text">{PT_BR.atsActiveKeywordsLabel}</span>
-            {searchKeywords.length > 0 ? (
-              <div className="ats-tag-row">
-                {searchKeywords.map((term) => (
-                  <span key={term} className="badge">
-                    {term}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <span className="helper-text">{PT_BR.atsNoActiveKeywords}</span>
-            )}
-          </div>
-
           <div className="field-group">
             <label className="field-label" htmlFor="ats-job-description">
               <Sparkles
                 size={15}
-                strokeWidth={2}
-                absoluteStrokeWidth
                 className="field-icon"
                 aria-hidden="true"
               />
@@ -301,8 +262,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
           <section className="surface-card empty-state">
             <FileCheck2
               size={24}
-              strokeWidth={1.75}
-              absoluteStrokeWidth
               className="empty-state-icon"
               aria-hidden="true"
             />
@@ -367,8 +326,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
                 <h2 className="section-title">
                   <Tag
                     size={16}
-                    strokeWidth={2}
-                    absoluteStrokeWidth
                     className="section-icon"
                     aria-hidden="true"
                   />
@@ -411,8 +368,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
               <h2 className="section-title">
                 <AlertTriangle
                   size={16}
-                  strokeWidth={2}
-                  absoluteStrokeWidth
                   className="section-icon"
                   aria-hidden="true"
                 />
@@ -436,8 +391,6 @@ export function AtsChecker({ searchKeywords }: AtsCheckerProps) {
               <h2 className="section-title">
                 <CheckCircle2
                   size={16}
-                  strokeWidth={2}
-                  absoluteStrokeWidth
                   className="section-icon"
                   aria-hidden="true"
                 />
