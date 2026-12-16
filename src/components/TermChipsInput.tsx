@@ -1,5 +1,5 @@
 import type { ClipboardEvent, KeyboardEvent, ReactNode } from 'react'
-import { Plus, X } from 'lucide-react'
+import { Plus, X } from '@phosphor-icons/react'
 import { PT_BR } from '../data/ptBR'
 import { dedupeTerms, mergeActiveTerms } from '../lib/normalize'
 
@@ -95,7 +95,7 @@ export function TermChipsInput({
               aria-label={`${PT_BR.removeTermPrefix} ${term}`}
               onClick={() => removeTerm(index)}
             >
-              <X size={13} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+              <X size={13} aria-hidden="true" />
             </button>
           </span>
         ))}
@@ -123,7 +123,7 @@ export function TermChipsInput({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => commitText(draft, '')}
             >
-              <Plus size={14} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
+              <Plus size={14} aria-hidden="true" />
               <span>{PT_BR.addTermButton}</span>
             </button>
           )}
