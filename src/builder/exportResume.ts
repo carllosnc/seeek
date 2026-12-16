@@ -33,7 +33,7 @@ export function draftToPlainText(draft: ResumeDraft): string {
   }
 
   if (draft.skills.length > 0) {
-    lines.push('', 'Habilidades Técnicas', ...draft.skills)
+    lines.push('', 'Habilidades', ...draft.skills)
   }
 
   const validEdu = draft.education.filter((e) => e.degree.trim() || e.institution.trim())
