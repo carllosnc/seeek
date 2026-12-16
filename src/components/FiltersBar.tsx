@@ -1,4 +1,4 @@
-import { Calendar, Laptop, MapPin } from 'lucide-react'
+import { Calendar, Laptop, MapPin } from '@phosphor-icons/react'
 import { PT_BR } from '../data/ptBR'
 import type { CombineMode, Freshness, WorkMode } from '../providers/types'
 
@@ -54,8 +54,6 @@ export function FiltersBar({
           <label className="field-label" htmlFor="work-mode-select">
             <Laptop
               size={15}
-              strokeWidth={2}
-              absoluteStrokeWidth
               className="field-icon"
               aria-hidden="true"
             />
@@ -79,8 +77,6 @@ export function FiltersBar({
           <label className="field-label" htmlFor="freshness-select">
             <Calendar
               size={15}
-              strokeWidth={2}
-              absoluteStrokeWidth
               className="field-icon"
               aria-hidden="true"
             />
@@ -107,8 +103,6 @@ export function FiltersBar({
         <label className="field-label" htmlFor="location-input">
           <MapPin
             size={15}
-            strokeWidth={2}
-            absoluteStrokeWidth
             className="field-icon"
             aria-hidden="true"
           />
