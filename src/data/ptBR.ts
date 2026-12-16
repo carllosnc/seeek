@@ -6,8 +6,7 @@ export const PT_BR = {
     'Digite suas palavras-chave e gere links prontos para buscar vagas no Brasil.',
   keywordsLabel: 'Palavras-chave',
   keywordsPlaceholder: 'Ex.: React, Analista Financeiro, C#',
-  keywordsHelper:
-    'Pressione Enter ou vírgula para separar cada termo. Frases como "Analista Financeiro" ficam juntas.',
+  keywordsHelper: '',
   addTermButton: 'Adicionar',
   removeTermPrefix: 'Remover',
   combineLabel: 'Combinar termos',
@@ -60,8 +59,8 @@ export const PT_BR = {
   atsReplaceFileButton: 'Atualizar currículo',
   atsAnalyzing: 'Analisando currículo...',
   atsTargetTitle: 'Vaga e palavras-chave',
-  atsActiveKeywordsLabel: 'Palavras-chave da busca:',
-  atsNoActiveKeywords: 'Nenhuma palavra-chave ativa na aba Buscar vagas.',
+  atsActiveKeywordsLabel: 'Palavras-chave da vaga',
+  atsNoActiveKeywords: 'Nenhuma adicionada ainda (use a aba Buscar vagas).',
   atsJobDescriptionLabel: 'Descrição da vaga (opcional)',
   atsJobDescriptionPlaceholder:
     'Cole os requisitos da vaga para comparar as palavras-chave com o seu currículo...',
