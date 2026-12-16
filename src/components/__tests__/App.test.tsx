@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import JSZip from 'jszip'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App'
 import { PT_BR } from '../../data/ptBR'
@@ -175,5 +176,57 @@ describe('App integration', () => {
 
     const logos = resultsRegion.querySelectorAll('svg.provider-logo')
     expect(logos).toHaveLength(8)
+  })
+
+  it('switches to ATS tab, rejects unsupported files, and scores an uploaded DOCX resume', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(PT_BR.keywordsLabel), 'React, TypeScript{enter}')
+    await user.click(screen.getByRole('tab', { name: PT_BR.tabAts }))
+
+    expect(screen.getByText(PT_BR.atsEmptyTitle)).toBeInTheDocument()
+    expect(screen.getByText('React')).toBeInTheDocument()
+
+    const fileInput = screen.getByLabelText(PT_BR.atsSelectFileButton, {
+      selector: 'input',
+    })
+
+    // Note: use fireEvent/upload with applyAccept: false so invalid extension reaches validation
+    const txtFile = new File(['hello'], 'curriculo.txt', { type: 'text/plain' })
+    await userEvent.upload(fileInput, txtFile, { applyAccept: false })
+    expect(await screen.findByRole('alert')).toHaveTextContent(/PDF ou DOCX/i)
+
+    const zip = new JSZip()
+    zip.file(
+      'word/document.xml',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+       <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+         <w:body>
+           <w:p><w:r><w:t>Maria Silva | maria@email.com | (11) 99999-8888 | linkedin.com/in/mariasilva</w:t></w:r></w:p>
+           <w:p><w:r><w:t>Resumo</w:t></w:r></w:p>
+           <w:p><w:r><w:t>Desenvolvedora com experiência em React e TypeScript.</w:t></w:r></w:p>
+           <w:p><w:r><w:t>Experiência</w:t></w:r></w:p>
+           <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/></w:numPr></w:pPr><w:r><w:t>Jan 2022 - Atual: Desenvolvi sistemas em React reduzindo tempo de carga em 35% para 50 mil clientes.</w:t></w:r></w:p>
+           <w:p><w:r><w:t>Formação</w:t></w:r></w:p>
+           <w:p><w:r><w:t>Ciência da Computação 2018 - 2021</w:t></w:r></w:p>
+           <w:p><w:r><w:t>Habilidades</w:t></w:r></w:p>
+           <w:p><w:r><w:t>React, TypeScript, Node.js, SQL, Git, Testes Automatizados, Docker</w:t></w:r></w:p>
+         </w:body>
+       </w:document>`,
+    )
+    const docxBytes = await zip.generateAsync({ type: 'arraybuffer' })
+    const docxFile = new File([docxBytes], 'maria-silva.docx', {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    })
+
+    await user.upload(fileInput, docxFile)
+
+    await waitFor(() => {
+      expect(screen.getByText(/maria-silva\.docx ·/i)).toBeInTheDocument()
+      expect(screen.getByText(PT_BR.atsKeywordsTitle)).toBeInTheDocument()
+    })
+    expect(screen.getByText(/O que precisa melhorar/i)).toBeInTheDocument()
+    expect(screen.getByText(/O que já está certo/i)).toBeInTheDocument()
   })
 })
