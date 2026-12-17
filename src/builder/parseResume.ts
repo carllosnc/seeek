@@ -48,7 +48,7 @@ function parseExperienceLines(lines: string[]): ExperienceEntry[] {
 
     const isBullet = /^[•\-*▪]\s+/.test(line)
     if (isBullet && current) {
-      current.bullets.push(line.replace(/^[•\-*▪]\s+/, '').trim())
+      current.bullets.push(`• ${line.replace(/^[•\-*▪]\s+/, '').trim()}`)
       continue
     }
 
